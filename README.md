@@ -1,54 +1,132 @@
-# Proyecto Final de Estructuras De Datos
+# Proyecto Final de Estructuras de Datos (Windows)
 
-Este es el proyecto final de la asignatura de Estructuras de Datos en ITLA.
+Proyecto final de la asignatura **Estructuras de Datos** del ITLA.
 
-## Instrucciones de compilación
+Es una demostración 3D en OpenGL donde las cajas de madera se guardan en una
+**lista simplemente enlazada** implementada en `src/Lista.cpp`:
 
-_Windows_
+- `T` agrega una caja al final de la lista.
+- Las teclas `1` a `9` eliminan la caja cuya posición coincida con el número.
 
-Se requiere Visual Studio 2013.
+Esta versión está preparada para compilarse y ejecutarse en **Windows** con
+**MinGW-w64 de 32 bits**.
 
-Simplemente abra el archivo de solución *Proyecto_Final_Estructuras.sln* y proceda a compilar y ejecutar dentro de Visual Studio.
+> **Importante:** el proyecto es de 32 bits. `glew32.dll` y `lib/libglfw3.a`
+> incluidos son binarios i386 (32 bits) y **no** se pueden enlazar con un
+> compilador de 64 bits (`x86_64-w64-mingw32-g++`). Use el toolchain i686.
 
-_MAC OS_
+## Requisitos
 
-Descargue la herramienta Visual Studio Code para MAC.
+- Windows 10 u 11.
+- MinGW-w64 **i686 (32 bits)** con `g++`, `make` y `dlltool`.
+- Las dependencias ya vienen incluidas en el repositorio:
+  - `includes/` — cabeceras de GLEW, GLFW, GLM y stb_image.
+  - `lib/libglfw3.a` — GLFW estático para 32 bits.
+  - `lib/glew32.def` — lista de exportaciones de GLEW (se usa para generar la
+    librería de importación).
+  - `glew32.dll` — DLL de GLEW para 32 bits (necesaria en tiempo de ejecución).
 
-Abra la carpeta central del proyecto desde Visual Studio Code.
+### Instalación recomendada con MSYS2
 
-Presione la combinación de teclas:  COMMAND + SHIFT + B .  Una vez presionada esta combinación el proyecto se compilará y se ejecutará el programa.
+1. Instale [MSYS2](https://www.msys2.org/).
+2. Abra la terminal **MSYS2 MinGW 32-bit** (importante: la de 32 bits, no la de
+   UCRT64/64 bits).
+3. Instale el compilador y `make`:
 
-Si no desea utilizar Visual Studio code simplemente ejecute el comando ```make``` desde su terminal en la carpeta raiz del proyecto.
+```sh
+pacman -S --needed mingw-w64-i686-gcc make
+```
 
-Una vez compilado el proyecto puede ejecutarlo ejecutando el comando ```./bin/main``` .
+## Compilación
 
-_LINUX_
+Abra la terminal **MSYS2 MinGW 32-bit**, ubíquese en la carpeta raíz del
+proyecto (donde está el `Makefile`) y ejecute:
 
-A este momento el proyecto tiene soporte para Ubuntu.  Se ha probado exitosamente que este compila en Ubuntu 16.04 LTS. Es probable que ligeras modificaciones deban de hacerse para que el proyecto pueda compilar en versiones más recientes de Ubuntu.
+```sh
+make
+```
 
-Para poder compilar este proyecto en Ubuntu, usted debe instalar la librería libglfw3-dev de la siguiente manera:
+Eso compila todos los fuentes y genera `main.exe` en la raíz del proyecto.
 
+La primera vez, `make` genera `lib/libglew32.a` a partir de `lib/glew32.def`
+usando `dlltool` (ya viene con MinGW). Si esa librería ya existe, no se vuelve a
+generar.
 
-```sudo apt-get install libglfw3-dev```
+Si su terminal no tiene `g++` de 32 bits en el `PATH`, indique el compilador
+explícitamente:
 
-Una vez instalada la librería usted podrá compilar el proyecto simplemente ejecutando el comando ```make``` desde la carpeta raíz del proyecto.
+```sh
+make CXX=i686-w64-mingw32-g++
+```
 
-Una vez compilado el proyecto puede ejecutarlo ejecutando el comando ```./bin/main``` .
+## Ejecución
 
-Si gusta, puede utilizar la herramienta Visual Studio code,  una vez abierta la herramienta presione la combinación de teclas CTRL + SHIFT + B  para compilar y ejecutar el proyecto.
+`main.exe` **debe ejecutarse desde la carpeta raíz del proyecto**, porque los
+modelos, texturas y shaders se cargan con rutas relativas
+(`models/`, `textures/`, `shaders/`).
 
-## Instrucciones de uso:
+```sh
+make run
+```
 
-Para moverse en el mundo tridimensional presione las flechas del teclado o  la combinación de teclas W, A , S , D .  Para moverse para arriba y hacia abajo, como si estuviera volando sobre el mundo presione las teclas Z y X.
+o, desde la raíz del proyecto:
 
-## Mandato de Proyecto final
+```sh
+./main.exe
+```
 
-Implemente los métodos solicitados en el archivo src/Lista.cpp .
+`glew32.dll` ya está en la raíz junto a `main.exe`, así que no hace falta copiar
+nada más. La compilación enlaza estáticamente `libgcc` y `libstdc++`
+(`-static-libgcc -static-libstdc++`), por lo que el ejecutable depende solo de
+`glew32.dll` y de las DLL de sistema de Windows. No es necesario tener MSYS2
+instalado para ejecutar el programa.
 
-Una vez implementada la lista enlazada usted deberá poder ver como al presionar la tecla T se agrega un caja de madera y al presionar los números en el teclado del 1 al 9, se eliminará la caja cuya posición coincida con el número presionado (ejemplo si presiona la tecla 3 en el teclado la tercera caja se eliminará).
+Si Windows reporta que falta `glew32.dll`, verifique que la DLL esté en la
+misma carpeta que `main.exe`.
 
-## Contacto
+## Controles
 
-Si tiene cualquier tipo de inconveniente compilando, ejecutando o haciendo su proyecto final no dude en contactarme mediante el correo electrónico:  rperera@itla.edu.do .
+| Tecla | Acción |
+| --- | --- |
+| Flechas o `W` `A` `S` `D` | Moverse por el mundo |
+| `Z` / `X` | Subir / bajar (volar) |
+| `T` | Agregar una caja de madera al final de la lista |
+| `1` … `9` | Eliminar la caja en esa posición (índice basado en 0: `1` elimina la primera) |
 
-Raydelto Hernandez Perera
+## Estructura del proyecto
+
+```
+.
+├── src/
+│   ├── Lista.cpp        # Implementación de la lista simplemente enlazada
+│   ├── Lista.h
+│   ├── Elemento.cpp
+│   ├── Elemento.h
+│   └── main.cpp
+├── motor_grafico/       # Motor de renderizado (OpenGL, cámara, mallas, shaders)
+├── includes/            # Cabeceras de GLEW, GLFW, GLM y stb_image
+├── lib/
+│   ├── libglfw3.a       # GLFW estático (32 bits)
+│   └── glew32.def       # Exportaciones de glew32.dll
+├── models/              # Modelos .obj/.mtl/.md2
+├── textures/            # Texturas
+├── shaders/             # Shaders GLSL
+├── glew32.dll           # GLEW (32 bits)
+└── Makefile
+```
+
+## Limpieza
+
+Para borrar los objetos, el ejecutable y la librería de importación generada:
+
+```sh
+make clean
+```
+
+## Notas
+
+- El proyecto original se distribuía con una solución de Visual Studio que no
+  forma parte de este repositorio. Aquí el flujo soportado es MinGW-w64 de
+  32 bits mediante `Makefile`.
+- Si desea usar Visual Studio, puede crear un proyecto vacío de C++ de **32
+  bits** y enlazar GLEW/GLFW usted mismo; no es el camino recomendado.

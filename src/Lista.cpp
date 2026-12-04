@@ -7,53 +7,59 @@ Lista::Lista(): _primer(NULL) , _ultimo(NULL)
 
 void Lista::agregar(Elemento* elemento)
 {
-	/*IMPLEMENTE ESTE METODO
-		Dado un objeto de tipo puntero a Elemento agréguelo a la lista.
+	if (elemento == NULL)
+		return;
 
-		Tenga pendiente que el atributo _primer guarda un puntero al primer elemento de la lista y que _ultimo es un puntero al al último elemento de la lista
-	*/
-	if (elemento == NULL) return;
-
+	// El nuevo elemento siempre queda al final de la lista.
 	elemento->setSiguiente(NULL);
-	if (_ultimo == NULL) _primer = elemento;
-	else                 _ultimo->setSiguiente(elemento);
-	_ultimo = elemento;
+
+	if (_primer == NULL)
+	{
+		// Lista vacia: el nuevo elemento es primero y ultimo.
+		_primer = elemento;
+		_ultimo = elemento;
+	}
+	else
+	{
+		// Se enlaza despues del ultimo y se actualiza la cola.
+		_ultimo->setSiguiente(elemento);
+		_ultimo = elemento;
+	}
 }
 
 bool Lista::eliminar(int indice)
 {
-	/*
-	IMPLEMENTE ESTE METODO
-	Dado un indice entero elimine el objeto en esa posición.  Ejemplo si el parámetro indice es igual a 0 se eliminará el primer elemento.
+	if (_primer == NULL || indice < 0)
+		return false;
 
-	Esta función retorna un booleano,  retorno verdadero si el índice está contenido en la lista.
+	Elemento* actual = _primer;
+	Elemento* anterior = NULL;
+	int posicion = 0;
 
-	Ejemplo, si la lista tiene 4 elementos y se pide eliminar el índice 9 este método retornará falso porque ese índice no está contenido en la lista.
-	*/
-	if (indice < 0 || _primer == NULL) return false;
-
-	Elemento* p = _primer;
-
-	if (indice == 0)
+	// Recorrer la lista hasta el nodo en la posicion solicitada.
+	while (actual != NULL && posicion < indice)
 	{
-		_primer = p->getSiguiente();
-		if (_primer == NULL) _ultimo = NULL;
-		delete p->getModelo();
-		delete p;
-		return true;
+		anterior = actual;
+		actual = actual->getSiguiente();
+		posicion++;
 	}
 
-	while (indice > 1 && p->getSiguiente() != NULL)
-	{
-		p = p->getSiguiente();
-		--indice;
-	}
-	if (p->getSiguiente() == NULL) return false;
+	// El indice no existe dentro de la lista.
+	if (actual == NULL)
+		return false;
 
-	Elemento* victima = p->getSiguiente();
-	p->setSiguiente(victima->getSiguiente());
-	if (victima == _ultimo) _ultimo = p;
-	delete victima->getModelo();
-	delete victima;
+	// Desenlazar el nodo segun sea la cabeza o un nodo intermedio/final.
+	if (anterior == NULL)
+		_primer = actual->getSiguiente();
+	else
+		anterior->setSiguiente(actual->getSiguiente());
+
+	// Si el nodo eliminado era el ultimo, el anterior pasa a ser la cola.
+	if (actual == _ultimo)
+		_ultimo = anterior;
+
+	// Liberar el nodo eliminado.
+	delete actual;
+
 	return true;
 }
