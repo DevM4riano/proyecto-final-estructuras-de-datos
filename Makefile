@@ -1,58 +1,47 @@
-# ============================================================
-# Proyecto Final - Estructuras de Datos (Windows / MinGW-w64)
-#
-# Compilacion de 32 bits (i686): glew32.dll y lib/libglfw3.a son
-# binarios i386. Use una terminal MinGW 32 bits o pase:
-#   make CXX=i686-w64-mingw32-g++
-# ============================================================
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Linux)
+	LIBS = -lGL -lGLEW -lglfw -ldl
+	INCLUDES=-I ./includes
+endif
+ifeq ($(UNAME_S),Darwin)
+FRAMEWORKS=-framework OpenGL
 
-CXX       ?= g++
-CXXFLAGS  ?= -std=c++17 -w
-INCLUDES  := -I./includes
-LDFLAGS   := -static-libgcc -static-libstdc++
-LIBS      := -L./lib -lglew32 -lglfw3 -lopengl32 -lgdi32
+LIBS= -L/opt/homebrew/opt/glfw/lib \
+	  -lglfw
 
-# glew32.dll es de 32 bits: un compilador x86_64 no puede enlazarlo.
-ifneq (,$(findstring x86_64,$(CXX)))
-$(error "$(CXX)" es de 64 bits; use un compilador i686 (i686-w64-mingw32-g++))
+INCLUDES=-I./includes \
+		-I/opt/homebrew/opt/glfw/include \
+		-I./include \
+		-I/usr/local/include
+
+SRC=third-party-source-code/glad.c
+OBJ=bin/glad.o
 endif
 
-SRC := motor_grafico/Texture2D.cpp \
-       motor_grafico/ShaderProgram.cpp \
-       motor_grafico/MeshInterface.cpp \
-       motor_grafico/Mesh.cpp \
-       motor_grafico/Camera.cpp \
-       src/Elemento.cpp \
-       src/Lista.cpp \
-       src/main.cpp
+SRC += motor_grafico/Texture2D.cpp \
+	motor_grafico/ShaderProgram.cpp \
+	motor_grafico/MeshInterface.cpp \
+	motor_grafico/Mesh.cpp \
+	motor_grafico/Camera.cpp \
+	src/Elemento.cpp \
+	src/Lista.cpp \
+	src/main.cpp
 
-OBJ := Texture2D.o \
-       ShaderProgram.o \
-       MeshInterface.o \
-       Mesh.o \
-       Camera.o \
-       Elemento.o \
-       Lista.o \
-       main.o
+OBJ += bin/Texture2D.o \
+	bin/ShaderProgram.o \
+	bin/MeshInterface.o \
+	bin/Mesh.o \
+	bin/Camera.o \
+	bin/Elemento.o \
+	bin/Lista.o \
+	bin/main.o
 
-# Libreria de importacion de GLEW: se genera a partir de las
-# exportaciones de glew32.dll listadas en lib/glew32.def.
-GLEW_DEF := lib/glew32.def
-GLEW_LIB := lib/libglew32.a
+WARNINGS=-w
 
-all: main.exe
+FLAGS=-std=c++11
 
-main.exe: $(SRC) $(GLEW_LIB)
-	$(CXX) -c $(SRC) $(INCLUDES) $(CXXFLAGS)
-	$(CXX) $(OBJ) $(LDFLAGS) $(LIBS) -o main.exe
-
-$(GLEW_LIB): $(GLEW_DEF)
-	dlltool -d $(GLEW_DEF) -l $(GLEW_LIB)
-
-run: main.exe
-	./main.exe
-
-clean:
-	rm -f $(OBJ) main.exe $(GLEW_LIB)
-
-.PHONY: all run clean
+all:
+	g++ -c -g $(SRC) $(INCLUDES) $(WARNINGS) $(FLAGS)
+	ls bin>/dev/null||mkdir bin
+	mv *.o ./bin
+	g++ -g $(OBJ) $(FRAMEWORKS) $(LIBS) $(INCLUDES) -o bin/main $(WARNINGS) $(FLAGS)

@@ -1,31 +1,8 @@
-# Archivos compilados
-*.o
-*.obj
-*.exe
-*.pdb
-*.ilk
-*.exp
-*.dll.a
-*.lib
-
-# Libreria de importacion generada por el Makefile
-lib/libglew32.a
-
-# Carpetas de salida
-bin/
-build/
-Debug/
-Release/
-x64/
-x86/
-
-# Visual Studio / Visual Studio Code
-.vs/
-*.vcxproj.user
-.vscode/
-.vscode/ipch/
-
-# Sistema
+.vs
+**.pdb
+**.exe
+**.o
+bin
 .DS_Store
-Thumbs.db
-desktop.ini
+Debug
+.vscode/ipch
