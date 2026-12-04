@@ -1,0 +1,8 @@
+.vs
+**.pdb
+**.exe
+**.o
+bin
+.DS_Store
+Debug
+.vscode/ipch
