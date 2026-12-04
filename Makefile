@@ -1,47 +1,58 @@
-UNAME_S := $(shell uname -s)
-ifeq ($(UNAME_S),Linux)
-	LIBS = -lGL -lGLEW -lglfw -ldl
-	INCLUDES=-I ./includes
+# ============================================================
+# Proyecto Final - Estructuras de Datos (Windows / MinGW-w64)
+#
+# Compilacion de 32 bits (i686): glew32.dll y lib/libglfw3.a son
+# binarios i386. Use una terminal MinGW 32 bits o pase:
+#   make CXX=i686-w64-mingw32-g++
+# ============================================================
+
+CXX       ?= g++
+CXXFLAGS  ?= -std=c++17 -w
+INCLUDES  := -I./includes
+LDFLAGS   := -static-libgcc -static-libstdc++
+LIBS      := -L./lib -lglew32 -lglfw3 -lopengl32 -lgdi32
+
+# glew32.dll es de 32 bits: un compilador x86_64 no puede enlazarlo.
+ifneq (,$(findstring x86_64,$(CXX)))
+$(error "$(CXX)" es de 64 bits; use un compilador i686 (i686-w64-mingw32-g++))
 endif
-ifeq ($(UNAME_S),Darwin)
-FRAMEWORKS=-framework OpenGL
 
-LIBS= -L/opt/homebrew/opt/glfw/lib \
-	  -lglfw
+SRC := motor_grafico/Texture2D.cpp \
+       motor_grafico/ShaderProgram.cpp \
+       motor_grafico/MeshInterface.cpp \
+       motor_grafico/Mesh.cpp \
+       motor_grafico/Camera.cpp \
+       src/Elemento.cpp \
+       src/Lista.cpp \
+       src/main.cpp
 
-INCLUDES=-I./includes \
-		-I/opt/homebrew/opt/glfw/include \
-		-I./include \
-		-I/usr/local/include
+OBJ := Texture2D.o \
+       ShaderProgram.o \
+       MeshInterface.o \
+       Mesh.o \
+       Camera.o \
+       Elemento.o \
+       Lista.o \
+       main.o
 
-SRC=third-party-source-code/glad.c
-OBJ=bin/glad.o
-endif
+# Libreria de importacion de GLEW: se genera a partir de las
+# exportaciones de glew32.dll listadas en lib/glew32.def.
+GLEW_DEF := lib/glew32.def
+GLEW_LIB := lib/libglew32.a
 
-SRC += motor_grafico/Texture2D.cpp \
-	motor_grafico/ShaderProgram.cpp \
-	motor_grafico/MeshInterface.cpp \
-	motor_grafico/Mesh.cpp \
-	motor_grafico/Camera.cpp \
-	src/Elemento.cpp \
-	src/Lista.cpp \
-	src/main.cpp
+all: main.exe
 
-OBJ += bin/Texture2D.o \
-	bin/ShaderProgram.o \
-	bin/MeshInterface.o \
-	bin/Mesh.o \
-	bin/Camera.o \
-	bin/Elemento.o \
-	bin/Lista.o \
-	bin/main.o
+main.exe: $(SRC) $(GLEW_LIB)
+	$(CXX) -c $(SRC) $(INCLUDES) $(CXXFLAGS)
+	$(CXX) $(OBJ) $(LDFLAGS) $(LIBS) -o main.exe
 
-WARNINGS=-w
+$(GLEW_LIB): $(GLEW_DEF)
+	dlltool -d $(GLEW_DEF) -l $(GLEW_LIB)
 
-FLAGS=-std=c++11
+run: main.exe
+	./main.exe
 
-all:
-	g++ -c -g $(SRC) $(INCLUDES) $(WARNINGS) $(FLAGS)
-	ls bin>/dev/null||mkdir bin
-	mv *.o ./bin
-	g++ -g $(OBJ) $(FRAMEWORKS) $(LIBS) $(INCLUDES) -o bin/main $(WARNINGS) $(FLAGS)
+clean:
+	rm -f $(OBJ) main.exe $(GLEW_LIB)
+
+.PHONY: all run clean

@@ -1,54 +1,79 @@
-# Proyecto Final de Estructuras De Datos
+# Proyecto Final de Estructuras de Datos (Windows)
 
-Este es el proyecto final de la asignatura de Estructuras de Datos en ITLA.
+Proyecto final de la asignatura **Estructuras de Datos** del ITLA, asignado por
+**Raydelto Hernandez** ([@raydelto](https://github.com/raydelto)).
 
-## Instrucciones de compilación
+Demo 3D en OpenGL donde cada caja de madera se guarda en una **lista
+simplemente enlazada** implementada en `src/Lista.cpp`: la tecla `T` agrega una
+caja al final y las teclas `1` a `9` eliminan la caja en esa posición.
 
-_Windows_
+*La solución recorre la lista una sola vez con dos punteros y reutiliza el
+índice como contador; `agregar` queda O(1) manteniendo `_ultimo`. La versión de
+Windows es autocontenida (GLEW y GLFW incluidos) para compilar con un solo
+`make`, sin instalar dependencias.*
 
-Se requiere Visual Studio 2013.
+## Requisitos
 
-Simplemente abra el archivo de solución *Proyecto_Final_Estructuras.sln* y proceda a compilar y ejecutar dentro de Visual Studio.
+- Windows 10 u 11 con MinGW-w64 de **32 bits** (`g++`, `make`, `dlltool`).
+- Recomendado, con [MSYS2](https://www.msys2.org/): abrir la terminal **MSYS2
+  MinGW 32-bit** e instalar el toolchain:
 
-_MAC OS_
+```sh
+pacman -S --needed mingw-w64-i686-gcc make
+```
 
-Descargue la herramienta Visual Studio Code para MAC.
+`glew32.dll` y `lib/libglfw3.a` son binarios i386: no se pueden enlazar con un
+compilador de 64 bits.
 
-Abra la carpeta central del proyecto desde Visual Studio Code.
+## Compilar
 
-Presione la combinación de teclas:  COMMAND + SHIFT + B .  Una vez presionada esta combinación el proyecto se compilará y se ejecutará el programa.
+Desde la raíz del proyecto:
 
-Si no desea utilizar Visual Studio code simplemente ejecute el comando ```make``` desde su terminal en la carpeta raiz del proyecto.
+```sh
+make
+```
 
-Una vez compilado el proyecto puede ejecutarlo ejecutando el comando ```./bin/main``` .
+Eso genera `main.exe` y, la primera vez, `lib/libglew32.a` a partir de
+`lib/glew32.def` usando `dlltool`.
 
-_LINUX_
+Si su terminal no tiene `g++` de 32 bits en el `PATH`:
 
-A este momento el proyecto tiene soporte para Ubuntu.  Se ha probado exitosamente que este compila en Ubuntu 16.04 LTS. Es probable que ligeras modificaciones deban de hacerse para que el proyecto pueda compilar en versiones más recientes de Ubuntu.
+```sh
+make CXX=i686-w64-mingw32-g++
+```
 
-Para poder compilar este proyecto en Ubuntu, usted debe instalar la librería libglfw3-dev de la siguiente manera:
+## Ejecutar
 
+Desde la raíz del proyecto, porque los modelos, texturas y shaders se cargan con
+rutas relativas, y con `glew32.dll` junto a `main.exe`:
 
-```sudo apt-get install libglfw3-dev```
+```sh
+make run
+```
 
-Una vez instalada la librería usted podrá compilar el proyecto simplemente ejecutando el comando ```make``` desde la carpeta raíz del proyecto.
+## Controles
 
-Una vez compilado el proyecto puede ejecutarlo ejecutando el comando ```./bin/main``` .
+| Tecla | Acción |
+| --- | --- |
+| Flechas o `W` `A` `S` `D` | Moverse por el mundo |
+| `Z` / `X` | Subir / bajar |
+| `T` | Agregar una caja al final de la lista |
+| `1` … `9` | Eliminar la caja en esa posición |
 
-Si gusta, puede utilizar la herramienta Visual Studio code,  una vez abierta la herramienta presione la combinación de teclas CTRL + SHIFT + B  para compilar y ejecutar el proyecto.
+## Estructura
 
-## Instrucciones de uso:
+```
+src/            solucion de la lista (Lista.cpp) y main
+motor_grafico/  motor de renderizado (OpenGL, cámara, mallas, shaders)
+includes/       GLEW, GLFW, GLM y stb_image
+lib/            GLFW estático (32 bits) y exportaciones de GLEW
+models/  textures/  shaders/   recursos
+glew32.dll      GLEW (32 bits)
+Makefile
+```
 
-Para moverse en el mundo tridimensional presione las flechas del teclado o  la combinación de teclas W, A , S , D .  Para moverse para arriba y hacia abajo, como si estuviera volando sobre el mundo presione las teclas Z y X.
+## Limpieza
 
-## Mandato de Proyecto final
-
-Implemente los métodos solicitados en el archivo src/Lista.cpp .
-
-Una vez implementada la lista enlazada usted deberá poder ver como al presionar la tecla T se agrega un caja de madera y al presionar los números en el teclado del 1 al 9, se eliminará la caja cuya posición coincida con el número presionado (ejemplo si presiona la tecla 3 en el teclado la tercera caja se eliminará).
-
-## Contacto
-
-Si tiene cualquier tipo de inconveniente compilando, ejecutando o haciendo su proyecto final no dude en contactarme mediante el correo electrónico:  rperera@itla.edu.do .
-
-Raydelto Hernandez Perera
+```sh
+make clean
+```

@@ -58,11 +58,7 @@ bool Mesh::load(const std::string& filename)
 				int t1, t2, t3; //to store texture index
 				int n1, n2, n3;
 				const char* face = lineBuffer.c_str();
-				#if defined(_WIN32) || defined(_WIN64)
-				int match = sscanf_s(face, "f %i/%i/%i %i/%i/%i %i/%i/%i",
-				#else
 				int match = sscanf(face, "f %i/%i/%i %i/%i/%i %i/%i/%i",
-				#endif
 					&p1, &t1, &n1,
 					&p2, &t2, &n2,
 					&p3, &t3, &n3);
